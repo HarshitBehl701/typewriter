@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Typewriter – timed typing test</title>
+    <meta name="claude:search"
+        content="A timed typing speed test in the style of 10FastFingers. Type endless generated words, sentences, numbers or code tokens, press space after each word, and see words per minute, accuracy and correct and wrong words after 15, 30, 60 or 120 seconds. Optional strict mode that makes you fix a mistyped word. Light and dark themes.">
+    <meta name="description"
+        content="Free timed typing test with endless words, sentences, numbers and code. Measure your WPM and accuracy in 15, 30, 60 or 120 seconds.">
+    <meta name="theme-color" content="#5b3df5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #eceefb;
+            --panel: #ffffff;
+            --ink: #1d1b4b;
+            --mute: #5c5a8a;
+            --line: #d4d6ee;
+            --accent: #5b3df5;
+            --accent-ink: #ffffff;
+            --good: #13805a;
+            --bad: #d6336c;
+            --curbg: #e3defd;
+            --badbg: #fde0ea;
+            --ui: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --mono: "DM Mono", "Courier New", ui-monospace, monospace;
+            color-scheme: light;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #12102b;
+                --panel: #1c1941;
+                --ink: #e9e7ff;
+                --mute: #a09cd6;
+                --line: #2e2a63;
+                --accent: #8f7bff;
+                --accent-ink: #17123d;
+                --good: #5fe0b0;
+                --bad: #ff6b9a;
+                --curbg: #312c6e;
+                --badbg: #4a1f38;
+                color-scheme: dark;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #12102b;
+            --panel: #1c1941;
+            --ink: #e9e7ff;
+            --mute: #a09cd6;
+            --line: #2e2a63;
+            --accent: #8f7bff;
+            --accent-ink: #17123d;
+            --good: #5fe0b0;
+            --bad: #ff6b9a;
+            --curbg: #312c6e;
+            --badbg: #4a1f38;
+            color-scheme: dark;
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--ui);
+            min-height: 100vh
+        }
+
+        main {
+            max-width: 940px;
+            margin: 0 auto;
+            padding: 24px 18px 48px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            margin: 0
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        .ghost {
+            background: none;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 7px 14px
+        }
+
+        .ghost:hover {
+            border-color: var(--accent)
+        }
+
+        .opts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 28px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 16px
+        }
+
+        .grp small {
+            display: block;
+            color: var(--mute);
+            font-size: .8rem;
+            margin-bottom: 6px
+        }
+
+        .seg {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 4px
+        }
+
+        .seg button {
+            background: none;
+            border: 0;
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-size: .9rem;
+            font-weight: 600;
+            color: var(--mute)
+        }
+
+        .seg button:hover {
+            color: var(--ink)
+        }
+
+        .seg button[aria-pressed="true"] {
+            background: var(--accent);
+            color: var(--accent-ink)
+        }
+
+        .stage {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 22px
+        }
+
+        .words {
+            position: relative;
+            height: 8.7rem;
+            overflow: hidden;
+            font-family: var(--mono);
+            font-size: 1.5rem;
+            user-select: none
+        }
+
+        .wd {
+            display: inline-block;
+            height: 2.4rem;
+            line-height: 2.4rem;
+            margin: .25rem .15rem;
+            padding: 0 .5rem;
+            border-radius: 8px;
+            white-space: pre
+        }
+
+        .wd.cur {
+            background: var(--curbg)
+        }
+
+        .wd.ok {
+            color: var(--good)
+        }
+
+        .wd.no {
+            color: var(--bad)
+        }
+
+        .wd i {
+            font-style: normal
+        }
+
+        .wd .lo {
+            color: var(--good)
+        }
+
+        .wd .ln {
+            color: var(--bad);
+            background: var(--badbg);
+            border-radius: 3px
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+            margin-top: 16px
+        }
+
+        #inp {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg);
+            border: 2px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: var(--mono);
+            font-size: 1.3rem
+        }
+
+        #inp.bad {
+            border-color: var(--bad);
+            background: var(--badbg)
+        }
+
+        #inp:disabled {
+            opacity: .6
+        }
+
+        .clock {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--accent);
+            color: var(--accent-ink);
+            border-radius: 12px;
+            padding: 0 18px;
+            font-variant-numeric: tabular-nums
+        }
+
+        .clock b {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -.02em
+        }
+
+        .clock span {
+            font-size: .8rem;
+            opacity: .85;
+            white-space: nowrap
+        }
+
+        #restart {
+            border-radius: 12px;
+            padding: 0 16px
+        }
+
+        .note {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+            color: var(--mute);
+            font-size: .85rem;
+            flex-wrap: wrap
+        }
+
+        .shake {
+            animation: shake .25s
+        }
+
+        @keyframes shake {
+            25% {
+                transform: translateX(-5px)
+            }
+
+            75% {
+                transform: translateX(5px)
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            .shake {
+                animation: none
+            }
+        }
+
+        #cwrap {
+            display: none;
+            margin-top: 14px
+        }
+
+        #cwrap.show {
+            display: block
+        }
+
+        #custom {
+            width: 100%;
+            min-height: 90px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            font-family: var(--mono);
+            font-size: 1rem;
+            resize: vertical
+        }
+
+        #cwrap p {
+            margin: 8px 0;
+            color: var(--mute);
+            font-size: .85rem
+        }
+
+        .primary {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-weight: 600
+        }
+
+        .primary:hover {
+            filter: brightness(1.08)
+        }
+
+        #result {
+            display: none;
+            margin-top: 16px;
+            background: var(--ink);
+            color: var(--bg);
+            border-radius: 20px;
+            padding: 26px
+        }
+
+        #result.show {
+            display: block
+        }
+
+        #result h2 {
+            margin: 0 0 16px;
+            font-size: 1rem;
+            font-weight: 600
+        }
+
+        .big {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 18px
+        }
+
+        .big b {
+            font-size: 4.4rem;
+            font-weight: 800;
+            letter-spacing: -.05em;
+            line-height: 1
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 16px;
+            font-variant-numeric: tabular-nums
+        }
+
+        .grid b {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: 800
+        }
+
+        .grid span,
+        .big span {
+            font-size: .85rem;
+            opacity: .7
+        }
+
+        #result .primary {
+            background: var(--bg);
+            color: var(--ink)
+        }
+
+        #result .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px
+        }
+
+        #result .ghost {
+            border-color: currentColor
+        }
+
+        .stage {
+            position: relative
+        }
+
+        .hint {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            background: color-mix(in srgb, var(--panel) 80%, transparent);
+            font-weight: 600;
+            cursor: text;
+            z-index: 2
+        }
+
+        .stage.off .hint {
+            display: flex
+        }
+
+        #err {
+            display: none;
+            background: var(--badbg);
+            color: var(--bad);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: .9rem
+        }
+
+        noscript p {
+            padding: 20px
+        }
+
+        @media (max-width:600px) {
+            .words {
+                font-size: 1.15rem
+            }
+
+            .row {
+                flex-wrap: wrap
+            }
+
+            .clock {
+                padding: 8px 16px
+            }
+
+            #inp {
+                flex-basis: 100%
+            }
+
+            .big b {
+                font-size: 3.4rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <noscript>
+            <p>Typewriter needs JavaScript to run.</p>
+        </noscript>
+        <header>
+            <h1>Typewriter</h1>
+            <button class="ghost" id="theme" type="button" aria-label="Switch light or dark theme">Theme</button>
+        </header>
+
+        <div id="err" role="alert"></div>
+        <div class="opts">
+            <div class="grp"><small>Text</small>
+                <div class="seg" id="sSrc" role="group" aria-label="Text type"></div>
+            </div>
+            <div class="grp"><small>Time</small>
+                <div class="seg" id="sTime" role="group" aria-label="Test length"></div>
+            </div>
+            <div class="grp"><small>When you misspell a word</small>
+                <div class="seg" id="sMode" role="group" aria-label="Mistake handling"></div>
+            </div>
+        </div>
+
+        <div class="stage" id="stage">
+            <div class="hint" id="hint">Click or tap here to start typing</div>
+            <div class="words" id="words" role="group" aria-label="Words to type"></div>
+            <div class="row">
+                <input id="inp" type="text" maxlength="48" enterkeyhint="next" autocomplete="off" autocapitalize="off"
+                    autocorrect="off" spellcheck="false" aria-label="Type the highlighted word, then press space">
+                <div class="clock"><b id="clock" role="timer" aria-label="Time left">1:00</b><span><i id="live"
+                            style="font-style:normal">0</i> WPM</span></div>
+                <button class="ghost" id="restart" type="button">Restart</button>
+            </div>
+            <div class="note"><span>Press space after each word. Tab or Esc restarts with fresh words.</span><span
+                    id="best"></span></div>
+        </div>
+
+        <div id="cwrap">
+            <textarea id="custom" placeholder="Paste the text you want to practise (up to 600 words)"></textarea>
+            <p id="cmsg">The test ends when you finish the last word.</p>
+            <button class="primary" id="useC" type="button">Use this text</button>
+        </div>
+
+        <section id="result" aria-live="polite">
+            <h2 id="rTitle">Time is up</h2>
+            <div class="big"><b id="rWpm">0</b><span>words per minute</span></div>
+            <div class="grid">
+                <div><b id="rAcc">0%</b><span>accuracy</span></div>
+                <div><b id="rOk">0</b><span>correct words</span></div>
+                <div><b id="rNo">0</b><span>wrong words</span></div>
+                <div><b id="rKeys">0</b><span>keystrokes (right / wrong)</span></div>
+            </div>
+            <div class="actions"><button class="primary" id="again" type="button">New test</button><button class="ghost"
+                    id="copy" type="button">Copy result</button></div>
+        </section>
+    </main>
+
+    <script>
+        const $ = (s) => document.querySelector(s);
+        const pick = (a) => a[Math.random() * a.length | 0];
+        const rnd = (a, b) => a + (Math.random() * (b - a + 1) | 0);
+        const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+        const WORDS = ("the of and to in is you that it he was for on are as with his they at be this from have or by one had not but what all were when we there can an your which their said if do will each about how up out them then she many some so these would other into has more her two like him see time could no make than first been its who now people my made over did down only way find use may water long little very after words called just where most know get through back much before go good new write our me man too any day same right look think also around another came come work three word must because does part even place well such here take why things help put years different away again off went old number great tell men say small every found still between name should home big give air line set own under read last never us left end along while might next sound below saw something thought both few those always looked show large often together asked house don world going want school important until form food keep children feet land side without boy once animals life enough took sometimes four head above kind began almost live page got earth need far hand high year mother light country father let night picture being study second soon story since white ever paper hard near sentence better best across during today however sure knew try told young sun thing whole hear example heard several change answer room sea against top turned learn point city play toward five using himself usually").split(" ");
+
+        const CORPUS = "The morning train was late again, so Maya bought a coffee, found a seat by the window, and watched the city slowly wake up. By the time the doors opened, she had already planned her whole day. Good habits are built from small actions repeated on quiet days. Nobody notices the first week, but after a month the change is hard to miss, and after a year it feels like part of who you are. A clean desk does not make you productive by itself. It simply removes a few excuses, and that is often enough to start the work you have been putting off since last Tuesday. At the edge of the harbor stood a lighthouse that no longer guided any ships. The keeper had retired years ago, yet every evening a warm yellow glow appeared in the highest window, and the fishermen never asked why. The robot watered the garden at dawn, counted the tomatoes twice, and wrote the total in a notebook. Nobody had told it to keep a notebook, but the pages were filling up, and the handwriting was getting better. When the power went out, the whole street came outside with candles and folding chairs. Someone brought a guitar, someone else brought soup, and for one night the neighbors finally learned each other names. The library closed at nine, but the night guard always left one lamp on for the students who were still reading. Every river starts as a small sound in the hills, and by the time it reaches the sea it carries the stories of every town it passed.";
+        const TOK = CORPUS.split(/\s+/), NX = {};
+        TOK.forEach((t, i) => { (NX[t] = NX[t] || []).push(TOK[i + 1] || TOK[0]); });
+        const STARTS = TOK.filter((t, i) => i === 0 || /\.$/.test(TOK[i - 1]));
+        const CODE = ["const", "let", "=>", "{", "}", "return", "if", "(x)", "items.map(i=>i.id)", "console.log(x);", "async", "await", "fetch(url)", "for", "of", "import", "export", "class", "new", "null", "true", "false", "===", "&&", "||", "</div>", "$user->id", "->where(\"id\",1)", "function", "[...a,b]", "x?.y", "SELECT", "FROM", "WHERE", "JOIN", "npm", "install", "git", "commit", "-m", "push", "origin", "main", "try", "catch", "throw", "[0]", "$_POST", "public", "static", "void"];
+        const NUMS = [
+            () => String(rnd(10, 99999)), () => rnd(1, 28) + "/" + rnd(1, 12) + "/20" + rnd(25, 30),
+            () => "$" + rnd(1, 999) + "." + String(rnd(0, 99)).padStart(2, "0"), () => rnd(5, 99) + "%",
+            () => "#" + rnd(100, 9999), () => "(" + pick(WORDS) + "+" + rnd(1, 9) + ")",
+            () => pick(WORDS) + "@" + pick(WORDS) + ".com", () => pick(WORDS) + "_" + rnd(1, 99),
+            () => "[" + rnd(0, 9) + "]", () => rnd(1, 20) + "*" + rnd(1, 20) + "=" + rnd(1, 400), () => rnd(10, 99) + ":" + rnd(10, 59)
+        ];
+        const GEN = {
+            Words(n) { const o = []; let p = ""; while (o.length < n) { const w = pick(WORDS); if (w !== p) { o.push(w); p = w; } } return o; },
+            Sentences(n) { const o = []; let t = pick(STARTS); while (o.length < n) { o.push(t); t = pick(NX[t]); } return o; },
+            Numbers(n) { return Array.from({ length: n }, () => pick(NUMS)()); },
+            Code(n) { return Array.from({ length: n }, () => pick(CODE)); },
+            Custom(n) { return GEN.Sentences(n); }
+        };
+
+        const SRC = ["Words", "Sentences", "Numbers", "Code", "Custom"];
+        const TIMES = [15, 30, 60, 120];
+        const MODES = [["move", "Mark it and keep going"], ["fix", "Fix it before moving on"]];
+        let src = "Words", limit = 60, mode = "move", customWords = [];
+        let words = [], ws = [], idx = 0, started = 0, timer = null, done = false, prev = "";
+        let okChars = 0, okW = 0, noW = 0, kOk = 0, kNo = 0;
+        const box = $("#words"), inp = $("#inp");
+
+        function store(op, k, v) { try { return op === "get" ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } }
+        function bests() { try { return JSON.parse(store("get", "tw2-best") || "{}") || {}; } catch (e) { return {}; } }
+
+        /* theme */
+        (function () {
+            const t = store("get", "tw-theme");
+            if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+            $("#theme").onclick = () => {
+                const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                const nxt = cur === "dark" ? "light" : "dark";
+                document.documentElement.dataset.theme = nxt; store("set", "tw-theme", nxt);
+            };
+        })();
+
+        /* option controls */
+        function seg(el, items, isOn, onPick) {
+            items.forEach((it) => {
+                const b = document.createElement("button");
+                b.type = "button"; b.textContent = Array.isArray(it) ? it[1] : (typeof it === "number" ? it + "s" : it);
+                b.onclick = () => { onPick(Array.isArray(it) ? it[0] : it); paintSegs(); };
+                b._v = Array.isArray(it) ? it[0] : it; el.appendChild(b);
+            });
+            el._on = isOn;
+        }
+        function paintSegs() {
+            [["#sSrc", () => src], ["#sTime", () => limit], ["#sMode", () => mode]].forEach(([s, g]) => {
+                [...$(s).children].forEach((b) => b.setAttribute("aria-pressed", b._v === g()));
+            });
+        }
+        seg($("#sSrc"), SRC, 0, (v) => { src = v; $("#cwrap").classList.toggle("show", v === "Custom"); init(); if (v === "Custom") $("#custom").focus(); });
+        seg($("#sTime"), TIMES, 0, (v) => { limit = v; init(); });
+        seg($("#sMode"), MODES, 0, (v) => { mode = v; init(); });
+
+        /* words */
+        function addWords(list) {
+            const f = document.createDocumentFragment();
+            list.forEach((w) => { const s = document.createElement("span"); s.className = "wd"; s.textContent = w; ws.push(s); f.appendChild(s); });
+            box.appendChild(f);
+        }
+        function paintCur(v) {
+            const w = words[idx]; let h = "";
+            for (let i = 0; i < Math.max(w.length, v.length); i++) {
+                const c = i < v.length ? v[i] : "";
+                if (i < w.length) h += i < v.length ? '<i class="' + (c === w[i] ? "lo" : "ln") + '">' + esc(w[i]) + "</i>" : "<i>" + esc(w[i]) + "</i>";
+                else h += '<i class="ln">' + esc(c) + "</i>";
+            }
+            ws[idx].innerHTML = h;
+            inp.classList.toggle("bad", !w.startsWith(v));
+        }
+        function focusWord() {
+            ws[idx].classList.add("cur");
+            paintCur("");
+            scrollCur();
+        }
+        function scrollCur() {
+            const el = ws[idx]; if (!el) return;
+            const lh = el.offsetHeight + 2 * parseFloat(getComputedStyle(el).marginTop);
+            box.scrollTop = Math.max(0, el.offsetTop - lh);
+        }
+        function init() {
+            clearInterval(timer); timer = null; started = 0; done = false;
+            idx = 0; prev = ""; okChars = okW = noW = kOk = kNo = 0;
+            words = src === "Custom" && customWords.length ? customWords.slice() : GEN[src](80);
+            ws = []; box.textContent = ""; box.scrollTop = 0;
+            addWords(words);
+            inp.value = ""; inp.disabled = false; inp.classList.remove("bad");
+            $("#result").classList.remove("show"); $("#err").style.display = "none";
+            $("#clock").textContent = fmt(limit); $("#live").textContent = 0;
+            focusWord(); showBest(); inp.focus();
+            stage.classList.toggle("off", document.activeElement !== inp);
+        }
+        function fmt(s) { s = Math.ceil(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+        function showBest() {
+            const b = bests()[src + "-" + limit];
+            $("#best").textContent = src === "Custom" ? "" : b ? "Best for " + src + ", " + limit + "s: " + b + " WPM" : "";
+        }
+
+        /* typing */
+        function wpm(el) { return Math.round(okChars / 5 / (Math.max(el, 1) / 60)); }
+        function tick() {
+            const el = (Date.now() - started) / 1000, rem = Math.max(0, limit - el);
+            $("#clock").textContent = fmt(rem);
+            $("#live").textContent = el >= 2 ? wpm(el) : 0;
+            if (rem <= 0) finish();
+        }
+        function submit(v) {
+            if (!v) return;
+            const w = words[idx];
+            if (mode === "fix" && v !== w) {
+                kNo++; inp.value = v;
+                inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+                return;
+            }
+            if (v === w) { okW++; okChars += w.length + 1; kOk++; ws[idx].className = "wd ok"; }
+            else { noW++; kNo++; ws[idx].className = "wd no"; }
+            ws[idx].textContent = w;
+            inp.value = ""; prev = ""; idx++;
+            if (src === "Custom" && customWords.length) { if (idx >= words.length) { finish(); return; } }
+            else if (words.length - idx < 40) { const more = GEN[src](60); words.push(...more); addWords(more); }
+            focusWord();
+        }
+        const stage = $("#stage");
+        inp.addEventListener("input", () => {
+            if (done) return;
+            const v = inp.value.replace(/[\r\n\t]/g, "");
+            if (v !== inp.value) inp.value = v;
+            if (v.length > prev.length && v.startsWith(prev)) {
+                if (!started) { started = Date.now(); timer = setInterval(tick, 100); }
+                const w = words[idx];
+                for (let i = prev.length; i < v.length; i++) {
+                    const ch = v[i];
+                    if (ch === " ") { const word = v.slice(0, i); inp.value = word; prev = word; submit(word); return; }
+                    (i < w.length && w[i] === ch && w.startsWith(v.slice(0, i))) ? kOk++ : kNo++;
+                }
+            }
+            prev = v; paintCur(v);
+        });
+        inp.addEventListener("beforeinput", (e) => { if (/Paste|Drop/.test(e.inputType)) e.preventDefault(); });
+        ["paste", "drop", "cut"].forEach((n) => inp.addEventListener(n, (e) => e.preventDefault()));
+        inp.addEventListener("focus", () => stage.classList.remove("off"));
+        inp.addEventListener("blur", () => { if (!done) stage.classList.add("off"); });
+        stage.addEventListener("click", () => { if (!done) inp.focus(); });
+        addEventListener("resize", () => { if (!done) scrollCur(); });
+        addEventListener("error", () => { const e = $("#err"); e.textContent = "Something went wrong. Press Restart to try again."; e.style.display = "block"; });
+        inp.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Escape") { e.preventDefault(); init(); } });
+
+        function finish() {
+            if (done) return;
+            done = true; clearInterval(timer); timer = null; inp.disabled = true; stage.classList.remove("off");
+            const el = Math.min((Date.now() - started) / 1000, limit);
+            const score = wpm(el), tot = kOk + kNo, acc = tot ? Math.round(kOk / tot * 100) : 0;
+            let title = "Time is up";
+            if (src !== "Custom") {
+                const all = bests(), key = src + "-" + limit;
+                if (!all[key] || score > all[key]) { all[key] = score; store("set", "tw2-best", JSON.stringify(all)); title = "New best for " + src + ", " + limit + "s"; }
+            }
+            $("#rTitle").textContent = title;
+            $("#rWpm").textContent = score;
+            $("#rAcc").textContent = acc + "%";
+            $("#rOk").textContent = okW;
+            $("#rNo").textContent = noW;
+            $("#rKeys").textContent = kOk + " / " + kNo;
+            $("#live").textContent = score;
+            $("#result").classList.add("show");
+            showBest();
+            $("#again").focus();
+        }
+
+        $("#restart").onclick = init;
+        $("#again").onclick = init;
+        $("#useC").onclick = () => {
+            const w = $("#custom").value.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-").split(/\s+/).filter(Boolean).map((x) => x.slice(0, 40));
+            if (w.length < 5) { $("#cmsg").textContent = "Add at least 5 words."; return; }
+            if (w.length > 600) { $("#cmsg").textContent = "That is " + w.length + " words. Keep it under 600."; return; }
+            $("#cmsg").textContent = "The test ends when you finish the last word.";
+            customWords = w; src = "Custom"; paintSegs(); init();
+        };
+
+        $("#copy").onclick = async () => {
+            const b = $("#copy");
+            const t = "Typewriter: " + $("#rWpm").textContent + " WPM, " + $("#rAcc").textContent + " accuracy (" + src + ", " + limit + "s)";
+            try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; } catch (e) { b.textContent = "Copy failed"; }
+            setTimeout(() => { b.textContent = "Copy result"; }, 1500);
+        };
+
+        paintSegs();
+        init();
+    </script>
+</body>
+
+</html>
