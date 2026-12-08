@@ -23,10 +23,10 @@
             --line: #d4d6ee;
             --accent: #5b3df5;
             --accent-ink: #ffffff;
-            --good: #13805a;
-            --bad: #d6336c;
-            --curbg: #e3defd;
-            --badbg: #fde0ea;
+            --good: #0f6e4c;
+            --bad: #c22a5f;
+            --curbg: #ece9fe;
+            --badbg: #feeaf0;
             --ui: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
             --mono: "DM Mono", "Courier New", ui-monospace, monospace;
             color-scheme: light;
@@ -280,7 +280,8 @@
             white-space: nowrap
         }
 
-        #restart {
+        #restart,
+        #fresh {
             border-radius: 12px;
             padding: 0 16px
         }
@@ -458,6 +459,77 @@
             padding: 20px
         }
 
+        .themewrap {
+            position: relative
+        }
+
+        #themes {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            z-index: 10;
+            width: min(360px, calc(100vw - 36px));
+            max-height: 70vh;
+            overflow: auto;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .2)
+        }
+
+        #themes[hidden] {
+            display: none
+        }
+
+        #themes small {
+            display: block;
+            color: var(--mute);
+            font-size: .8rem;
+            margin: 2px 0 8px
+        }
+
+        #themes .tg {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px
+        }
+
+        #themes .sys {
+            width: 100%;
+            margin-bottom: 14px
+        }
+
+        .sw {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: var(--panel);
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            padding: 6px;
+            font-size: .8rem;
+            font-weight: 600;
+            text-align: left
+        }
+
+        .sw:hover,
+        .sw[aria-pressed="true"] {
+            border-color: var(--accent)
+        }
+
+        .sw i {
+            display: flex;
+            height: 22px;
+            border-radius: 6px;
+            overflow: hidden
+        }
+
+        .sw i b {
+            flex: 1
+        }
+
         @media (max-width:600px) {
             .words {
                 font-size: 1.15rem
@@ -489,7 +561,10 @@
         </noscript>
         <header>
             <h1>Typewriter</h1>
-            <button class="ghost" id="theme" type="button" aria-label="Switch light or dark theme">Theme</button>
+            <div class="themewrap"><button class="ghost" id="theme" type="button" aria-expanded="false"
+                    aria-controls="themes">Theme</button>
+                <div id="themes" role="group" aria-label="Themes" hidden></div>
+            </div>
         </header>
 
         <div id="err" role="alert"></div>
@@ -514,9 +589,10 @@
                 <div class="clock"><b id="clock" role="timer" aria-label="Time left">1:00</b><span><i id="live"
                             style="font-style:normal">0</i> WPM</span></div>
                 <button class="ghost" id="restart" type="button">Restart</button>
+                <button class="ghost" id="fresh" type="button">New words</button>
             </div>
-            <div class="note"><span>Press space after each word. Tab or Esc restarts with fresh words.</span><span
-                    id="best"></span></div>
+            <div class="note"><span>Press space after each word. Esc restarts this same text. Tab loads new
+                    words.</span><span id="best"></span></div>
         </div>
 
         <div id="cwrap">
@@ -535,7 +611,8 @@
                 <div><b id="rKeys">0</b><span>keystrokes (right / wrong)</span></div>
             </div>
             <div class="actions"><button class="primary" id="again" type="button">New test</button><button class="ghost"
-                    id="copy" type="button">Copy result</button></div>
+                    id="retry" type="button">Retry this text</button><button class="ghost" id="copy" type="button">Copy
+                    result</button></div>
         </section>
     </main>
 
@@ -580,13 +657,66 @@
 
         /* theme */
         (function () {
-            const t = store("get", "tw-theme");
-            if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-            $("#theme").onclick = () => {
-                const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-                const nxt = cur === "dark" ? "light" : "dark";
-                document.documentElement.dataset.theme = nxt; store("set", "tw-theme", nxt);
-            };
+            /* id, name, mode, bg, panel, ink, mute, line, accent, accent-ink, good, bad, current word, wrong letter */
+            const THEMES = [
+                ["light", "Lavender", "light", "#eceefb", "#ffffff", "#1d1b4b", "#5c5a8a", "#d4d6ee", "#5b3df5", "#ffffff", "#0f6e4c", "#c22a5f", "#ece9fe", "#feeaf0"],
+                ["sky", "Sky", "light", "#e6f2fb", "#ffffff", "#0f2b46", "#4c6a85", "#c5dcee", "#0a68c4", "#ffffff", "#0f6e47", "#b82a47", "#dff0fc", "#fdeaee"],
+                ["mint", "Mint", "light", "#e5f5ee", "#ffffff", "#12342a", "#4b6b5f", "#c3e3d3", "#0b7f58", "#ffffff", "#0b6e4d", "#b5352a", "#cdeedd", "#fdeae7"],
+                ["rose", "Rose", "light", "#fbe8ee", "#ffffff", "#3b1226", "#7a4a60", "#f0cfdb", "#b81452", "#ffffff", "#156e46", "#a8200d", "#fadde8", "#fcd9d6"],
+                ["sunrise", "Sunrise", "light", "#fdeedc", "#fffaf3", "#3a2312", "#7a5a3c", "#f0d9bd", "#c2410c", "#ffffff", "#25703a", "#b3123a", "#fce6cb", "#fcd5dc"],
+                ["slate", "Slate", "light", "#eef0f2", "#ffffff", "#1c2530", "#5a6674", "#d5dae0", "#2f4a6b", "#ffffff", "#17703f", "#c0262d", "#e4e9ef", "#fbdcdc"],
+                ["dark", "Violet night", "dark", "#12102b", "#1c1941", "#e9e7ff", "#a09cd6", "#2e2a63", "#8f7bff", "#17123d", "#5fe0b0", "#ff6b9a", "#312c6e", "#4a1f38"],
+                ["ocean", "Ocean", "dark", "#0b1b2b", "#112a40", "#e3f1ff", "#8fb0cc", "#1f4162", "#38b6ff", "#04243a", "#5fe3c0", "#ff7a8a", "#1b4466", "#4a2330"],
+                ["forest", "Forest", "dark", "#0e1a14", "#15271e", "#e3f4ea", "#8fb8a0", "#24402f", "#4ade80", "#052e16", "#86efac", "#ff8a80", "#1f4a33", "#4a2420"],
+                ["ember", "Ember", "dark", "#1c110d", "#2a1913", "#ffe9dd", "#c49a85", "#4a2c20", "#ff8a3d", "#2b1100", "#9be37a", "#ff6b8a", "#5a2f1a", "#512036"],
+                ["graphite", "Graphite", "dark", "#141516", "#1e2022", "#eceff1", "#9aa3a9", "#32363a", "#e5e7eb", "#141516", "#7ee0a8", "#ff7b7b", "#34393e", "#482426"],
+                ["synthwave", "Synthwave", "dark", "#1a0b2e", "#260f42", "#f5e9ff", "#b79bd6", "#43206e", "#ff4fd8", "#2a0030", "#5ff2d1", "#ff7a6b", "#4a1d7a", "#4f1b3d"]
+            ];
+            const KEYS = ["bg", "panel", "ink", "mute", "line", "accent", "accent-ink", "good", "bad", "curbg", "badbg"];
+            const root = document.documentElement, panel = $("#themes"), tbtn = $("#theme");
+            const css = document.createElement("style");
+            css.textContent = THEMES.map((t) => ':root[data-theme="' + t[0] + '"]{' + KEYS.map((k, i) => "--" + k + ":" + t[3 + i]).join(";") + ";color-scheme:" + t[2] + "}").join("\n");
+            document.head.appendChild(css);
+
+            function paint() {
+                const cur = root.dataset.theme || "", t = THEMES.find((x) => x[0] === cur);
+                panel.querySelectorAll(".sw").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === cur));
+                tbtn.textContent = "Theme: " + (t ? t[1] : "System");
+                const m = document.querySelector('meta[name="theme-color"]'); if (m && t) m.content = t[3];
+            }
+            function setTheme(id) {
+                if (id) root.dataset.theme = id; else root.removeAttribute("data-theme");
+                store("set", "tw-theme", id); paint();
+            }
+            function toggle(open) {
+                panel.hidden = !open; tbtn.setAttribute("aria-expanded", String(open));
+            }
+
+            const sys = document.createElement("button");
+            sys.type = "button"; sys.className = "ghost sys"; sys.textContent = "Match my device"; sys.onclick = () => setTheme("");
+            panel.appendChild(sys);
+            [["light", "Light themes"], ["dark", "Dark themes"]].forEach(([mode, label]) => {
+                const s = document.createElement("small"); s.textContent = label;
+                const g = document.createElement("div"); g.className = "tg";
+                THEMES.filter((t) => t[2] === mode).forEach((t) => {
+                    const b = document.createElement("button");
+                    b.type = "button"; b.className = "sw"; b.dataset.id = t[0];
+                    const chips = document.createElement("i");
+                    [t[3], t[4], t[8], t[5]].forEach((c) => { const x = document.createElement("b"); x.style.background = c; chips.appendChild(x); });
+                    b.append(chips, t[1]);
+                    b.onclick = () => setTheme(t[0]);
+                    g.appendChild(b);
+                });
+                panel.append(s, g);
+            });
+
+            tbtn.onclick = () => toggle(panel.hidden);
+            document.addEventListener("click", (e) => { if (!panel.hidden && !e.target.closest(".themewrap")) toggle(false); });
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { toggle(false); tbtn.focus(); } });
+
+            const saved = store("get", "tw-theme");
+            if (THEMES.some((t) => t[0] === saved)) root.dataset.theme = saved;
+            paint();
         })();
 
         /* option controls */
@@ -634,10 +764,10 @@
             const lh = el.offsetHeight + 2 * parseFloat(getComputedStyle(el).marginTop);
             box.scrollTop = Math.max(0, el.offsetTop - lh);
         }
-        function init() {
+        function init(same) {
             clearInterval(timer); timer = null; started = 0; done = false;
             idx = 0; prev = ""; okChars = okW = noW = kOk = kNo = 0;
-            words = src === "Custom" && customWords.length ? customWords.slice() : GEN[src](80);
+            if (!(same && words.length)) words = src === "Custom" && customWords.length ? customWords.slice() : GEN[src](80);
             ws = []; box.textContent = ""; box.scrollTop = 0;
             addWords(words);
             inp.value = ""; inp.disabled = false; inp.classList.remove("bad");
@@ -699,7 +829,7 @@
         stage.addEventListener("click", () => { if (!done) inp.focus(); });
         addEventListener("resize", () => { if (!done) scrollCur(); });
         addEventListener("error", () => { const e = $("#err"); e.textContent = "Something went wrong. Press Restart to try again."; e.style.display = "block"; });
-        inp.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Escape") { e.preventDefault(); init(); } });
+        inp.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Escape") { e.preventDefault(); init(e.key === "Escape"); } });
 
         function finish() {
             if (done) return;
@@ -723,8 +853,10 @@
             $("#again").focus();
         }
 
-        $("#restart").onclick = init;
-        $("#again").onclick = init;
+        $("#restart").onclick = () => init(true);
+        $("#fresh").onclick = () => init();
+        $("#again").onclick = () => init();
+        $("#retry").onclick = () => init(true);
         $("#useC").onclick = () => {
             const w = $("#custom").value.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-").split(/\s+/).filter(Boolean).map((x) => x.slice(0, 40));
             if (w.length < 5) { $("#cmsg").textContent = "Add at least 5 words."; return; }

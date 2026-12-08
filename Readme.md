@@ -18,9 +18,10 @@ Pick a text type and a time limit, type the highlighted word, press space, and s
   - *Mark it and keep going* (default): a wrong word turns red and you move on.
   - *Fix it before moving on*: space is blocked and the input shakes until the word is correct.
 - **Live feedback.** The current word is highlighted, each letter turns green or red as you type, and the input box turns red when you go off track. Live WPM and a countdown sit next to the input.
-- **Results.** Net WPM, accuracy, correct words, wrong words and right/wrong keystrokes. A **Copy result** button copies a one-line summary.
+- **Results.** Net WPM, accuracy, correct words, wrong words and right/wrong keystrokes. Buttons let you start a new test, retry the same text, or copy a one-line summary.
+- **Restart vs new words.** Restart (or Esc) replays the same text. New words (or Tab) generates a fresh set.
 - **Personal bests** saved per text type and time limit.
-- **Light and dark themes**, following the system setting with a manual toggle.
+- **12 themes:** six light (Lavender, Sky, Mint, Rose, Sunrise, Slate) and six dark (Violet night, Ocean, Forest, Ember, Graphite, Synthwave), plus a "Match my device" option that follows the system setting.
 - **Anti-cheat basics.** Paste, drop and cut are blocked in the input.
 - **Responsive and accessible.** Works on phones, respects reduced motion, has keyboard focus styles and labelled controls.
 
@@ -56,7 +57,8 @@ If you move it into Blade, wrap the inline `<script>` in `@verbatim ... @endverb
 | --- | --- |
 | Space | Submit the current word |
 | Backspace | Delete a letter in the current word |
-| Tab or Esc | Restart with fresh words |
+| Esc | Restart the same text from the beginning |
+| Tab | Load new words |
 
 You cannot go back to a word after submitting it.
 
@@ -79,7 +81,8 @@ Everything lives in the `<script>` block at the bottom of `typewriter.html`.
 | Number and symbol patterns | the `NUMS` array of small generator functions |
 | Available time limits | `TIMES` (for example `[15, 30, 60, 120]`) |
 | Text types | `SRC` and the `GEN` object, which maps each type to a function returning `n` words |
-| Colours and fonts | the CSS variables in `:root`, plus the dark values in the two dark-theme blocks |
+| Themes | the `THEMES` array in the script. Each row is one theme: id, name, light or dark, then its colours. Add a row and it appears in the picker. |
+| Fonts | the `--ui` and `--mono` CSS variables |
 
 To add a new text type, add a function to `GEN`, add its name to `SRC`, and it will appear in the Text selector.
 
@@ -92,7 +95,7 @@ Nothing is sent anywhere. The app stores three small values in `localStorage` in
 | Key | Contents |
 | --- | --- |
 | `tw2-best` | Best WPM per text type and time limit |
-| `tw-theme` | Your light or dark theme choice |
+| `tw-theme` | Your chosen theme (empty means match the device) |
 
 If `localStorage` is unavailable (for example in some private modes), the app still works and simply does not remember anything.
 
@@ -119,4 +122,28 @@ README.md
 
 ## License
 
-Add your preferred license here (for example MIT).
+This project is released under the MIT License.
+
+```
+MIT License
+
+Copyright (c) 2026 Harshit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
