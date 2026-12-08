@@ -21,6 +21,8 @@ Pick a text type and a time limit, type the highlighted word, press space, and s
 - **Results.** Net WPM, accuracy, correct words, wrong words and right/wrong keystrokes. Buttons let you start a new test, retry the same text, or copy a one-line summary.
 - **Restart vs new words.** Restart (or Esc) replays the same text. New words (or Tab) generates a fresh set.
 - **Personal bests** saved per text type and time limit.
+- **Results history.** Every finished test is added to a "Your results" table (date, text type, time, WPM, accuracy, correct and wrong words), newest first, with a summary of tests taken, best and average WPM. The last 200 tests are kept in your browser, and Clear history empties the table after a second click to confirm.
+- **Favicon.** A built-in SVG icon (a white T with an amber caret on violet), embedded in the page, so there is no extra file to host.
 - **12 themes:** six light (Lavender, Sky, Mint, Rose, Sunrise, Slate) and six dark (Violet night, Ocean, Forest, Ember, Graphite, Synthwave), plus a "Match my device" option that follows the system setting.
 - **Anti-cheat basics.** Paste, drop and cut are blocked in the input.
 - **Responsive and accessible.** Works on phones, respects reduced motion, has keyboard focus styles and labelled controls.
@@ -90,11 +92,12 @@ Avoid apostrophes and curly quotes in anything you add to `WORDS` or `CORPUS`, b
 
 ## Data and privacy
 
-Nothing is sent anywhere. The app stores three small values in `localStorage` in your browser:
+Nothing is sent anywhere. The app stores a few small values in `localStorage` in your browser:
 
 | Key | Contents |
 | --- | --- |
 | `tw2-best` | Best WPM per text type and time limit |
+| `tw2-history` | Your last 200 test results |
 | `tw-theme` | Your chosen theme (empty means match the device) |
 
 If `localStorage` is unavailable (for example in some private modes), the app still works and simply does not remember anything.
@@ -114,7 +117,7 @@ README.md
 
 ## Known limitations
 
-- Best scores are stored per browser and do not sync between devices.
+- Best scores and results history are stored per browser and do not sync between devices. Clearing site data erases them.
 - There are no accounts or leaderboards.
 - It needs a network connection the first time to load the fonts, but works without one if system fonts are acceptable.
 - Input is read from the text field's value changes rather than key codes, which makes it work with mobile keyboards, but IME composition for languages such as Chinese or Japanese has not been tested.
